@@ -1,3 +1,4 @@
+import { currentPlayer, playerKey } from "./profiles.ts";
 import type { SavedDeck } from "./types.ts";
 
 const DB_NAME = "command-table";
@@ -5,7 +6,7 @@ const DB_VERSION = 1;
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    const request = indexedDB.open(playerKey(DB_NAME, currentPlayer()), DB_VERSION);
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains("decks")) db.createObjectStore("decks", { keyPath: "id" });

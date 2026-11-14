@@ -29,7 +29,8 @@ export function CardTile({
       if (dead || !blob) return;
       objectUrl = URL.createObjectURL(blob);
       setSrc(objectUrl);
-    });
+      setFailed(false);
+    }).catch(() => { /* Card text remains available if image storage fails. */ });
     return () => {
       dead = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);

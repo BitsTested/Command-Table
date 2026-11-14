@@ -1,3 +1,5 @@
+import { PlayerBar } from "./PlayerBar";
+import { OfflineStatus } from "./OfflineStatus";
 import { useEffect, useState } from "react";
 import { NotesScreen } from "@/components/table/NotesScreen";
 import { SetupScreen } from "@/components/table/SetupScreen";
@@ -6,6 +8,7 @@ import { TableScreen } from "@/components/table/TableScreen";
 import { VaultScreen } from "@/components/table/VaultScreen";
 
 export function TableApp() {
+  const [loadError, setLoadError] = useState("");
   const [mounted, setMounted] = useState(false);
   const loaded = useTable((state) => state.loaded);
   const view = useTable((state) => state.view);
@@ -16,8 +19,10 @@ export function TableApp() {
   }, []);
 
   useEffect(() => {
-    if (mounted) void load();
+    if (mounted) void load().catch(reason => setLoadError(reason instanceof Error ? reason.message : "Could not open saved progress."));
   }, [mounted, load]);
+
+  if (loadError) return <main className="mx-auto max-w-lg px-4 py-6"><h1 className="font-display text-3xl">Saved progress unavailable</h1><p role="alert" className="mt-3">{loadError}</p><p className="mt-3">Your saved data has not been reset. Check your browser storage settings and reopen the app.</p></main>;
 
   if (!mounted || !loaded) {
     return (
@@ -29,8 +34,9 @@ export function TableApp() {
     );
   }
 
-  if (view === "setup") return <SetupScreen />;
-  if (view === "table") return <TableScreen />;
-  if (view === "notes") return <NotesScreen />;
-  return <VaultScreen />;
+  return <>
+    <OfflineStatus />
+    <PlayerBar />
+    {view === "setup" ? <SetupScreen /> : view === "table" ? <TableScreen /> : view === "notes" ? <NotesScreen /> : <VaultScreen />}
+  </>;
 }

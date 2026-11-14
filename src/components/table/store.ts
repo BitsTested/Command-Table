@@ -1,3 +1,4 @@
+import { currentPlayer, playerKey } from "@/game/profiles";
 import { create } from "zustand";
 import { identityLabel } from "@/game/card";
 import { apply, autoBeat, createGame, type PlayerAction } from "@/game/engine";
@@ -30,13 +31,13 @@ interface TableStore {
 
 function persist(game: GameState | null) {
   if (typeof localStorage === "undefined") return;
-  if (!game) localStorage.removeItem(GAME_SAVE_KEY);
-  else localStorage.setItem(GAME_SAVE_KEY, JSON.stringify(game));
+  if (!game) localStorage.removeItem(playerKey(GAME_SAVE_KEY, currentPlayer()));
+  else localStorage.setItem(playerKey(GAME_SAVE_KEY, currentPlayer()), JSON.stringify(game));
 }
 
 function readSave(): GameState | null {
   if (typeof localStorage === "undefined") return null;
-  const raw = localStorage.getItem(GAME_SAVE_KEY);
+  const raw = localStorage.getItem(playerKey(GAME_SAVE_KEY, currentPlayer()));
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw) as GameState;
@@ -67,6 +68,7 @@ export const useTable = create<TableStore>((set, get) => ({
     set({ decks, loaded: true, game, view: game ? "table" : "vault" });
   },
   importDeck: async (text, name, onProgress) => {
+    if (!navigator.onLine) throw new Error("Connect to the internet to import a new deck. Saved decks remain available offline.");
     const parsed = parseDecklist(text);
     if (!parsed.entries.length) throw new Error("No cards found. Use lines like “1 Sol Ring”.");
     const { byName, missing } = await lookupCards(
@@ -118,6 +120,7 @@ export const useTable = create<TableStore>((set, get) => ({
     set({ decks: get().decks.filter((deck) => deck.id !== id) });
   },
   start: (seatDeckIds, youFirst) => {
+    if (get().game && !window.confirm("Replace this player’s saved game with a new game?")) return;
     const decks = get().decks;
     const seats = seatDeckIds.map((id, index) => {
       const deck = decks.find((entry) => entry.id === id);

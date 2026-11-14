@@ -1,6 +1,6 @@
 # Command Table — Codex handoff
 
-Local Commander table. The human plays paper cards and logs what hit the table. One to three computer seats play only decks the user uploaded. There is no account system and no database. Decks live in IndexedDB on the device. An in-progress game is in `localStorage` under `command-table-active`.
+Local Commander table. The human plays paper cards and logs what hit the table. One to three computer seats play only decks the user uploaded. There is no account system and no database. Decks live in IndexedDB on the device. Each local player has a separate deck vault and one autosaved game. Player 1 retains the original `command-table-active` key and IndexedDB name; other profiles use namespaced storage. Profiles are local device labels, not authenticated accounts.
 
 Do not add sample decks. An empty vault is correct.
 
@@ -71,3 +71,13 @@ Rules live in src/game and must stay React-free.
 To add a card effect: match the sentence in src/game/effects.ts, handle the kind in applyEffect in src/game/engine.ts, and score it in src/game/ai.ts.
 Run: node --experimental-strip-types --test src/game/rules.test.ts
 ```
+
+## Offline and profiles (November 2026)
+
+Production builds generate `/sw.js` using `scripts/build-offline.mjs`. After the first successful online load and the “App ready offline” status, the root page and app assets can reopen without the app server. Saved decks and games remain local. New deck imports require Scryfall access; uncached card art falls back to text. Updates activate after all existing app tabs close. Development mode does not install the worker.
+
+Profiles separate local saves; they do not provide passwords, cloud backup, or cross-device synchronization. Clearing site storage removes saves. Each tab pins its profile until reload so another tab cannot redirect its writes. Starting another game asks before replacing the current profile’s saved game.
+
+Validation: `npm run test:game` (11 tests), `npm run typecheck`, and production build passed. Browser checks covered creating/reloading profiles and reopening the production app with its server stopped. Full airplane-mode voice recognition and exhaustive card-rule coverage have not been tested.
+
+Voice transcription and contextual correction are not implemented yet. Intended behavior: use the human’s actual deck and public game state to suggest card/action corrections, keep the transcript editable, and require confirmation before changing game state. Do not describe fuzzy matching as an LLM or invent cards.
