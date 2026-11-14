@@ -80,4 +80,12 @@ Profiles separate local saves; they do not provide passwords, cloud backup, or c
 
 Validation: `npm run test:game` (11 tests), `npm run typecheck`, and production build passed. Browser checks covered creating/reloading profiles and reopening the production app with its server stopped. Full airplane-mode voice recognition and exhaustive card-rule coverage have not been tested.
 
-Voice transcription and contextual correction are not implemented yet. Intended behavior: use the human’s actual deck and public game state to suggest card/action corrections, keep the transcript editable, and require confirmation before changing game state. Do not describe fuzzy matching as an LLM or invent cards.
+## Voice command review
+
+`src/game/voice.ts` interprets a single transcript locally using available human cards and turn context. `VoicePanel.tsx` offers browser SpeechRecognition (including webkit prefix), editable text, fuzzy card-name suggestions and explicit review. This is deterministic matching, not an LLM. Supported commands: play/cast a named card; combat; end turn; pass priority; gain/lose life; open attacker/blocker selection. Spell targets and combat assignments still use existing UI. Nothing is applied on speech recognition alone.
+
+Opening any table sheet pauses automatic beats. Voice review pins the exact game object and refuses confirmation if state changed. The native dialog traps keyboard focus and stops recognition on close. Recognition is user initiated, en-US, one utterance; browser service may transmit audio and need internet. Typed commands and matching run locally. No offline speech model is included.
+
+Validation: 16 game/profile/cache/voice tests, typecheck and production build pass. Browser verified “cast soul ring” → Sol Ring review → cast, life confirmation and persistence on reload, production rendering and typed interpretation after stopping the app server. Microphone start/stop UI checked; real spoken audio accuracy, Android-specific recognition and airplane-mode dictation remain unverified. No fixture decks ship in source.
+
+The GitHub source update does not automatically update the original Grok deployment.

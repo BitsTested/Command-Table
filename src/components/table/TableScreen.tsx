@@ -1,3 +1,4 @@
+import { VoicePanel } from "./VoicePanel";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Shield, Swords, Undo2 } from "lucide-react";
 import { CardTile } from "@/components/table/CardTile";
@@ -17,15 +18,16 @@ export function TableScreen() {
   const undo = useTable((state) => state.undo);
   const abandon = useTable((state) => state.abandon);
   const act = useTable((state) => state.act);
-  const [sheet, setSheet] = useState<"play" | "attack" | "block" | "life" | "card" | null>(null);
+  const [sheet, setSheet] = useState<"play" | "attack" | "block" | "life" | "card" | "voice" | null>(null);
+  const [voiceCard, setVoiceCard] = useState<CardInstance | null>(null);
   const [lifeSeat, setLifeSeat] = useState<string | null>(null);
   const [cardUid, setCardUid] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!game || game.winner || waitingOnHuman(game) || pace <= 0) return;
+    if (sheet || !game || game.winner || waitingOnHuman(game) || pace <= 0) return;
     const timer = window.setTimeout(() => beat(), pace);
     return () => window.clearTimeout(timer);
-  }, [game, pace, beat]);
+  }, [game, pace, beat, sheet]);
 
   if (!game) return null;
   const you = game.seats.find((seat) => seat.kind === "human") ?? game.seats[0];
@@ -73,7 +75,7 @@ export function TableScreen() {
         ))}
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-3 pb-40">
+      <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-3 pb-56">
         {game.seats
           .filter((seat) => seat.id !== you.id)
           .map((seat) => (
@@ -126,6 +128,7 @@ export function TableScreen() {
               </button>
             </span>
           </div>
+          <button type="button" disabled={!!game.winner} className="min-h-11 rounded-xl border border-brass text-brass disabled:opacity-40" onClick={() => setSheet("voice")}>Speak / type a play</button>
           <div className="grid grid-cols-2 gap-2">
             {prompt?.type === "respond" && yours && (
               <>
@@ -165,7 +168,8 @@ export function TableScreen() {
         </div>
       )}
 
-      {sheet === "play" && <PlaySheet game={game} onClose={() => setSheet(null)} />}
+      {sheet === "voice" && <VoicePanel game={game} onClose={() => setSheet(null)} onCard={card => { setVoiceCard(card); setSheet("play"); }} onSheet={setSheet} />}
+      {sheet === "play" && <PlaySheet game={game} initialCard={voiceCard} onClose={() => { setVoiceCard(null); setSheet(null); }} />}
       {sheet === "attack" && <AttackSheet game={game} onClose={() => setSheet(null)} />}
       {sheet === "block" && <BlockSheet game={game} onClose={() => setSheet(null)} />}
       {sheet === "life" && lifeSeat && <LifeSheet game={game} seatId={lifeSeat} onClose={() => setSheet(null)} />}
@@ -254,11 +258,11 @@ function SheetFrame({ title, onClose, children }: { title: string; onClose: () =
   );
 }
 
-function PlaySheet({ game, onClose }: { game: GameState; onClose: () => void }) {
+function PlaySheet({ game, onClose, initialCard }: { game: GameState; onClose: () => void; initialCard?: CardInstance | null }) {
   const act = useTable((state) => state.act);
   const youIndex = game.seats.findIndex((seat) => seat.kind === "human");
   const cards = playableCards(game, youIndex);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialCard?.printing.name ?? "");
   const [filter, setFilter] = useState<"all" | "land" | "creature" | "spell">("all");
   const [pending, setPending] = useState<CardInstance | null>(null);
   const responding = game.prompt?.type === "respond";
