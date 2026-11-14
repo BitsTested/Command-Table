@@ -1,0 +1,12 @@
+node_modules/
+.vercel/
+.tanstack/
+.output/
+dist/
+artifacts/
+screenshots/
+.env
+.env.*
+*.log
+.node_modules.lock
+.project_id

@@ -1,0 +1,73 @@
+# Command Table — Codex handoff
+
+Local Commander table. The human plays paper cards and logs what hit the table. One to three computer seats play only decks the user uploaded. There is no account system and no database. Decks live in IndexedDB on the device. An in-progress game is in `localStorage` under `command-table-active`.
+
+Do not add sample decks. An empty vault is correct.
+
+## Where the rules live
+
+React stays in `src/components/table`. The game is plain data in `src/game` so it can be unit-tested without a browser.
+
+| File | Job |
+| --- | --- |
+| `src/game/types.ts` | Serializable state. Version field is `1`. |
+| `src/game/parseDeck.ts` | MTGO, Arena, Moxfield, `Commander:` lines, `*CMDR*`. |
+| `src/game/scryfall.ts` | Collection lookup, then fuzzy. Browser-only. |
+| `src/game/vault.ts` | IndexedDB decks and optional image blobs. |
+| `src/game/mana.ts` | Cost parsing and payment search. |
+| `src/game/effects.ts` | Oracle sentence → `EffectData`. |
+| `src/game/combat.ts` | Block legality and one damage step. |
+| `src/game/ai.ts` | `chooseMain`, attacks, blocks, counters. |
+| `src/game/engine.ts` | `createGame`, `apply`, `autoBeat`. |
+| `src/components/table` | Felt-table UI. Paper seat does not pay mana. |
+
+Tests:
+
+```sh
+node --experimental-strip-types --test src/game/rules.test.ts
+```
+
+Dev server is `npm run dev` (do not call Vite directly).
+
+## Add a card effect
+
+1. Return a new `EffectData` from `matchSentence` in `src/game/effects.ts`.
+2. Handle that `kind` in `applyEffect` in `src/game/engine.ts`.
+3. If the AI should value it, adjust `scoreCard` in `src/game/ai.ts`.
+4. Add a fixture in `src/game/rules.test.ts`.
+
+Keep effects as data. Do not put functions on `GameState` or it will stop round-tripping through `localStorage`.
+
+## Intentional simplifications
+
+- Priority is one pass around the table, not a full hold-priority loop. The human can always answer with paper buttons: Counter, Remove, Bounce.
+- The human’s mana is not enforced. AI payment is strict, including commander tax.
+- Permanents only use enters-the-battlefield sentences. Other triggers are ignored. Instants and sorceries use every sentence the matcher understands. Unknown spell text is logged as “Resolve on paper.”
+- No layers, replacement effects, equipment, auras, or planeswalker loyalty abilities.
+- Static anthems are not applied. `+N/+N` from a resolved spell lasts until cleanup. `+1/+1` counters stick.
+- Lands enter tapped when the oracle says so without an “unless.” Shocklands pay 2 life if the AI is above 8.
+- Combat damage is assigned in one beat, including a first-strike step when someone has first or double strike. Players cannot cast between those steps yet.
+- AI attacks one opponent per combat. Menace, flying, reach, trample, deathtouch, lifelink, vigilance, haste, infect, and toxic are modeled. Hexproof and shroud stop the AI from targeting, not the human.
+- Commanders go to the command zone instead of the graveyard or exile.
+- X is paid as 0.
+
+## Suggested next work
+
+- Triggered abilities, especially upkeep and attack triggers.
+- Planeswalker loyalty activations.
+- Equipment and auras.
+- AI instant-speed removal, not just counters.
+- Split attacks and multi-block ordering.
+- A real mana check toggle for players who want the app to police their paper lands.
+
+## Paste this into Codex
+
+```text
+Continue Command Table, a local Commander app. Read CODEX.md before editing.
+The human plays paper cards. Do not enforce their mana.
+Computer seats only play decks the user uploaded. Do not ship sample decks.
+No accounts and no database.
+Rules live in src/game and must stay React-free.
+To add a card effect: match the sentence in src/game/effects.ts, handle the kind in applyEffect in src/game/engine.ts, and score it in src/game/ai.ts.
+Run: node --experimental-strip-types --test src/game/rules.test.ts
+```
