@@ -89,3 +89,11 @@ Opening any table sheet pauses automatic beats. Voice review pins the exact game
 Validation: 16 game/profile/cache/voice tests, typecheck and production build pass. Browser verified “cast soul ring” → Sol Ring review → cast, life confirmation and persistence on reload, production rendering and typed interpretation after stopping the app server. Microphone start/stop UI checked; real spoken audio accuracy, Android-specific recognition and airplane-mode dictation remain unverified. No fixture decks ship in source.
 
 The GitHub source update does not automatically update the original Grok deployment.
+
+## Original offline audio
+
+`src/audio/score.ts` synthesizes an original eight-bar D-Dorian loop at 74 BPM: lute-like harmonic plucks, flute, bass, and soft percussion with circular room echoes. No samples, remote audio, or AI service. `player.ts` renders a looping Web Audio buffer at 22.05 kHz, with separate music/effects buses, low-pass music, compression, ramped gains and short oscillator chimes.
+
+`AudioBar` starts only after Enable audio is clicked. Per-profile music/effect volume and mute persist locally. Tab hiding suspends playback. VoicePanel signals microphone listening so music ducks and effects mute during recognition. Store transitions drive card/turn/life/win/error cues without changing game state. AudioContext closes on unmount.
+
+Validation: 18 tests pass, including finite stereo waveform, nonzero signal, headroom and loop-seam continuity; typecheck and production build pass. Browser checks cover audio-context startup, test-chime action, mute and saved slider/mute values across reload. Physical speaker output and Android-specific audio behavior are not verified.

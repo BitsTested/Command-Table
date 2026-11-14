@@ -1,3 +1,4 @@
+import { AudioBar } from "./AudioBar";
 import { PlayerBar } from "./PlayerBar";
 import { OfflineStatus } from "./OfflineStatus";
 import { useEffect, useState } from "react";
@@ -37,6 +38,7 @@ export function TableApp() {
   return <>
     <OfflineStatus />
     <PlayerBar />
+    <AudioBar />
     {view === "setup" ? <SetupScreen /> : view === "table" ? <TableScreen /> : view === "notes" ? <NotesScreen /> : <VaultScreen />}
   </>;
 }

@@ -21,6 +21,10 @@ export function VoicePanel({ game, onClose, onCard, onSheet }: { game: GameState
   const [error, setError] = useState('');
   const [review, setReview] = useState<{ game: GameState; result: VoiceResult } | null>(null);
   const recognition = useRef<Recognition | null>(null);
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('command-table-listening', { detail: listening }));
+    return () => { window.dispatchEvent(new CustomEvent('command-table-listening', { detail: false })); };
+  }, [listening]);
   const Speech = (window as SpeechWindow).SpeechRecognition ?? (window as SpeechWindow).webkitSpeechRecognition;
   useEffect(() => () => {
     const rec = recognition.current;
