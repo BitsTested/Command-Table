@@ -19,6 +19,7 @@ export function VaultScreen() {
   const [name, setName] = useState("");
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [removeError, setRemoveError] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function onImport() {
@@ -34,6 +35,15 @@ export function VaultScreen() {
       setError(reason instanceof Error ? reason.message : "Import failed.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function onRemove(id: string) {
+    setRemoveError("");
+    try {
+      await removeDeck(id);
+    } catch (reason) {
+      setRemoveError(reason instanceof Error ? reason.message : "Could not delete this deck. Try again.");
     }
   }
 
@@ -102,6 +112,7 @@ export function VaultScreen() {
       </section>
 
       <section className="flex flex-col gap-3">
+        {removeError && <p role="alert" className="text-sm text-blood">{removeError}</p>}
         <div className="flex items-center justify-between">
           <h2 className="font-display text-2xl">On this device</h2>
           <button
@@ -127,7 +138,7 @@ export function VaultScreen() {
                 <p className="text-sm text-brass">{deck.commander}</p>
                 <p className="text-sm text-mute">{deckMeta(deck)}</p>
               </div>
-              <button type="button" className="min-h-11 min-w-11 rounded-xl border border-line text-blood" onClick={() => void removeDeck(deck.id)} aria-label={`Delete ${deck.name}`}>
+              <button type="button" className="min-h-11 min-w-11 rounded-xl border border-line text-blood" onClick={() => void onRemove(deck.id)} aria-label={`Delete ${deck.name}`}>
                 <Trash2 className="mx-auto size-4" />
               </button>
             </div>

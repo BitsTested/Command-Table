@@ -97,3 +97,18 @@ The GitHub source update does not automatically update the original Grok deploym
 `AudioBar` starts only after Enable audio is clicked. Per-profile music/effect volume and mute persist locally. Tab hiding suspends playback. VoicePanel signals microphone listening so music ducks and effects mute during recognition. Store transitions drive card/turn/life/win/error cues without changing game state. AudioContext closes on unmount.
 
 Validation: 18 tests pass, including finite stereo waveform, nonzero signal, headroom and loop-seam continuity; typecheck and production build pass. Browser checks cover audio-context startup, test-chime action, mute and saved slider/mute values across reload. Physical speaker output and Android-specific audio behavior are not verified.
+
+## Save reliability and browser regressions (November 15, 2026)
+
+Vault operations now wait for IndexedDB transaction completion, rather than request success. A late abort rejects without updating the displayed deck list. Connections close after both asynchronous failures and synchronous structured-clone errors. Failed deletions display an error beside the vault. Storage names, player keys, database version, and game-save format are unchanged.
+
+Repeatable browser checks use fresh Playwright contexts and card-free test records; no decks are bundled or added to an existing device:
+
+- With `npm run dev` running, run `npm run test:vault:browser`. It verifies committed writes, late aborts for saves/deletes/images, clone-error cleanup, deletion error feedback, and a tab keeping its original player after another tab switches players.
+- After `npm run build` and `npm run preview:restart`, run `npm run test:offline:browser`. It verifies a cold page launch with the browser offline, separate games, confirmation before typed commands apply, saved life changes after reload, audio preferences, and Player 1's original vault name.
+- Both commands accept an optional loopback URL after `--`. Install the matching Chromium with `npx playwright install chromium` if needed.
+- For `scripts/browser-smoke.mjs`, set `BROWSER_SMOKE_READY_SELECTOR='section[aria-label="Player profile"]'` to wait for hydration before screenshots. Production and dev intentionally show different offline-status text. Branding checks now resolve this checkout rather than assuming it lives directly at `/workspace`.
+
+Validation: `npm test` (203 script tests plus 59 helper tests), `npm run test:game` (21 tests), typecheck, and production build pass. Dev and production render on desktop and mobile without overflow or console errors. Offline-worker regressions cover waiting updates, failed updates retaining the old cache, and detection of an evicted asset. The generic PWA template tests now use an isolated filesystem fixture so app-specific branding cannot change their expected output.
+
+The original Grok deployment is still separate from GitHub. No live URL or original deployment project identifier is present in this checkout. Deploy to the existing app origin to keep access to users' existing browser saves; switching domains does not move local storage.

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { checkedOutputPath, checkedUrl } from "./browser-guard.mjs";
 import { computeBrandWarnings } from "./brand-check.mjs";
@@ -109,6 +110,11 @@ try {
     // networkidle never settles and would burn the whole timeout.
     const resp = await page.goto(url, { waitUntil: "domcontentloaded", timeout: timeoutMs });
     const status = resp?.status() ?? 0;
+    // An SSR loading screen is visible text too. Callers can require the
+    // hydrated app before taking screenshots or comparing production to dev.
+    if (process.env.BROWSER_SMOKE_READY_SELECTOR) {
+      await page.locator(process.env.BROWSER_SMOKE_READY_SELECTOR).waitFor({ state: "visible", timeout: timeoutMs });
+    }
     await page.waitForTimeout(1000);
 
     const title = await page.title();
@@ -140,7 +146,7 @@ try {
     };
   }
 
-  const brandWarnings = computeBrandWarnings({ hasCanvas: viewports.desktop.hasCanvas });
+  const brandWarnings = computeBrandWarnings({ hasCanvas: viewports.desktop.hasCanvas, workspaceRoot: dirname(dirname(fileURLToPath(import.meta.url))) });
   // Only a dev server answers /__app-env, so smoking the built output reads as
   // indeterminate — report a divergence, never the absence of an observation.
   const authWarnings = authInvariantWarnings(
