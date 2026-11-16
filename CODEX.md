@@ -111,4 +111,16 @@ Repeatable browser checks use fresh Playwright contexts and card-free test recor
 
 Validation: `npm test` (203 script tests plus 59 helper tests), `npm run test:game` (21 tests), typecheck, and production build pass. Dev and production render on desktop and mobile without overflow or console errors. Offline-worker regressions cover waiting updates, failed updates retaining the old cache, and detection of an evicted asset. The generic PWA template tests now use an isolated filesystem fixture so app-specific branding cannot change their expected output.
 
-The original Grok deployment is still separate from GitHub. No live URL or original deployment project identifier is present in this checkout. Deploy to the existing app origin to keep access to users' existing browser saves; switching domains does not move local storage.
+Hosting is separate from GitHub. Keep the existing app origin where possible to retain access to users' existing browser saves; switching domains does not move local storage.
+
+## Independent branding and runtime (November 16, 2026)
+
+The owner requested removal of Grok branding and integrations. `AGENTS.md` now contains the project's own operating instructions. Do not restore the old template's branding requirements.
+
+Removed the remote branding/Remix script injector, preview postMessage control bridge, preview sign-in endpoint, branded install tutorial/assets, and their obsolete template tests. The document shell now owns Command Table's metadata. `/manifest.webmanifest` and `/icons/` use the existing Command Table favicon design. The manifest keeps `id`, `start_url`, and `scope` at `/` so installed copies retain their app identity. Old `/__grok/manifest.webmanifest`, `/__grok/manifest.json`, and icon paths are static compatibility assets containing only Command Table branding; they make no external calls.
+
+All player keys, database versions, game formats, and service-worker activation behavior are unchanged. Existing offline tabs receive the new build after all app tabs close and the new worker activates. No sample decks were added. Unused auth/app-data helpers and historical `.grok` reference files remain in source, but are not mounted as app integrations. The local auth-disabled app-env configuration remains in place.
+
+Run `npm run test:independence:browser` against dev, or append `-- http://127.0.0.1:8081/` for production. It verifies local executable scripts, absence of Grok/xAI requests and compiled branding/bridge code, app-owned metadata/icons, legacy manifest compatibility, removal of the old sign-in endpoint, and normal app rendering at the old install-tutorial query.
+
+Validation: `npm test` (151 script tests and 59 helper tests), `npm run test:game` (21 tests), typecheck, production build, vault browser checks, independence checks, and production offline browser checks. The hosted copy still requires deployment. Changing source does not revoke any GitHub App, collaborator, or hosting-account permissions; those are managed in the respective service settings.
