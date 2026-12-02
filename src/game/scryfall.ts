@@ -9,7 +9,7 @@ interface Face {
   toughness?: string;
   loyalty?: string;
   colors?: string[];
-  image_uris?: { normal?: string; small?: string };
+  image_uris?: { normal?: string; small?: string; large?: string; png?: string };
 }
 
 interface ScryfallCard {
@@ -26,13 +26,17 @@ interface ScryfallCard {
   color_identity?: string[];
   keywords?: string[];
   produced_mana?: string[];
-  image_uris?: { normal?: string };
+  image_uris?: { normal?: string; large?: string; png?: string };
   card_faces?: Face[];
   legalities?: { commander?: string };
 }
 
 function colorsOf(values: string[] | undefined): Color[] {
   return (values ?? []).filter(isColor);
+}
+
+function bestImage(uris?: { normal?: string; large?: string; png?: string }): string | null {
+  return uris?.large ?? uris?.png ?? uris?.normal ?? null;
 }
 
 export function toPrinting(card: ScryfallCard): CardPrinting {
@@ -58,7 +62,7 @@ export function toPrinting(card: ScryfallCard): CardPrinting {
     colorIdentity: colorsOf(card.color_identity),
     keywords: card.keywords ?? [],
     producedMana: colorsOf(card.produced_mana),
-    image: card.image_uris?.normal ?? face?.image_uris?.normal ?? null,
+    image: bestImage(card.image_uris) ?? bestImage(face?.image_uris) ?? null,
     legalCommander: card.legalities?.commander ?? "unknown",
   };
 }
