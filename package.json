@@ -19,7 +19,10 @@
     "test": "node --test 'scripts/**/*.test.mjs' && node --experimental-strip-types --test src/lib/app-data/app-data.test.ts src/lib/app-data/readiness-schedule.test.ts src/lib/auth/gate-identity.test.ts src/lib/auth/sign-in-gate.test.ts src/lib/preview-path-prefix.test.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test:game": "node --experimental-strip-types --test src/game/rules.test.ts src/game/profiles.test.ts src/game/voice.test.ts src/audio/score.test.ts scripts/offline.test.mjs"
+    "test:game": "node --experimental-strip-types --test src/game/rules.test.ts src/game/profiles.test.ts src/game/voice.test.ts src/audio/score.test.ts scripts/offline.test.mjs",
+    "test:vault:browser": "node scripts/vault-browser.mjs",
+    "test:offline:browser": "node --experimental-strip-types scripts/offline-browser.mjs",
+    "test:independence:browser": "node scripts/independence-browser.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.4",

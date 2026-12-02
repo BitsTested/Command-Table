@@ -97,3 +97,30 @@ The GitHub source update does not automatically update the original Grok deploym
 `AudioBar` starts only after Enable audio is clicked. Per-profile music/effect volume and mute persist locally. Tab hiding suspends playback. VoicePanel signals microphone listening so music ducks and effects mute during recognition. Store transitions drive card/turn/life/win/error cues without changing game state. AudioContext closes on unmount.
 
 Validation: 18 tests pass, including finite stereo waveform, nonzero signal, headroom and loop-seam continuity; typecheck and production build pass. Browser checks cover audio-context startup, test-chime action, mute and saved slider/mute values across reload. Physical speaker output and Android-specific audio behavior are not verified.
+
+## Save reliability and browser regressions (November 15, 2026)
+
+Vault operations now wait for IndexedDB transaction completion, rather than request success. A late abort rejects without updating the displayed deck list. Connections close after both asynchronous failures and synchronous structured-clone errors. Failed deletions display an error beside the vault. Storage names, player keys, database version, and game-save format are unchanged.
+
+Repeatable browser checks use fresh Playwright contexts and card-free test records; no decks are bundled or added to an existing device:
+
+- With `npm run dev` running, run `npm run test:vault:browser`. It verifies committed writes, late aborts for saves/deletes/images, clone-error cleanup, deletion error feedback, and a tab keeping its original player after another tab switches players.
+- After `npm run build` and `npm run preview:restart`, run `npm run test:offline:browser`. It verifies a cold page launch with the browser offline, separate games, confirmation before typed commands apply, saved life changes after reload, audio preferences, and Player 1's original vault name.
+- Both commands accept an optional loopback URL after `--`. Install the matching Chromium with `npx playwright install chromium` if needed.
+- For `scripts/browser-smoke.mjs`, set `BROWSER_SMOKE_READY_SELECTOR='section[aria-label="Player profile"]'` to wait for hydration before screenshots. Production and dev intentionally show different offline-status text. Branding checks now resolve this checkout rather than assuming it lives directly at `/workspace`.
+
+Validation: `npm test` (203 script tests plus 59 helper tests), `npm run test:game` (21 tests), typecheck, and production build pass. Dev and production render on desktop and mobile without overflow or console errors. Offline-worker regressions cover waiting updates, failed updates retaining the old cache, and detection of an evicted asset. The generic PWA template tests now use an isolated filesystem fixture so app-specific branding cannot change their expected output.
+
+Hosting is separate from GitHub. Keep the existing app origin where possible to retain access to users' existing browser saves; switching domains does not move local storage.
+
+## Independent branding and runtime (November 16, 2026)
+
+The owner requested removal of Grok branding and integrations. `AGENTS.md` now contains the project's own operating instructions. Do not restore the old template's branding requirements.
+
+Removed the remote branding/Remix script injector, preview postMessage control bridge, preview sign-in endpoint, branded install tutorial/assets, and their obsolete template tests. The document shell now owns Command Table's metadata. `/manifest.webmanifest` and `/icons/` use the existing Command Table favicon design. The manifest keeps `id`, `start_url`, and `scope` at `/` so installed copies retain their app identity. Old `/__grok/manifest.webmanifest`, `/__grok/manifest.json`, and icon paths are static compatibility assets containing only Command Table branding; they make no external calls.
+
+All player keys, database versions, game formats, and service-worker activation behavior are unchanged. Existing offline tabs receive the new build after all app tabs close and the new worker activates. No sample decks were added. Unused auth/app-data helpers and historical `.grok` reference files remain in source, but are not mounted as app integrations. The local auth-disabled app-env configuration remains in place.
+
+Run `npm run test:independence:browser` against dev, or append `-- http://127.0.0.1:8081/` for production. It verifies local executable scripts, absence of Grok/xAI requests and compiled branding/bridge code, app-owned metadata/icons, legacy manifest compatibility, removal of the old sign-in endpoint, and normal app rendering at the old install-tutorial query.
+
+Validation: `npm test` (151 script tests and 59 helper tests), `npm run test:game` (21 tests), typecheck, production build, vault browser checks, independence checks, and production offline browser checks. The hosted copy still requires deployment. Changing source does not revoke any GitHub App, collaborator, or hosting-account permissions; those are managed in the respective service settings.

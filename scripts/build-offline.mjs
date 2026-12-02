@@ -11,7 +11,7 @@ async function walk(dir) {
   }
   return files;
 }
-const files = (await walk(root)).filter(p => /\.(js|css|woff2?|svg|png|webmanifest)$/.test(p) && !p.endsWith('/sw.js') && !p.includes('/__grok/install/')).sort();
+const files = (await walk(root)).filter(p => /\.(js|css|woff2?|svg|png|webmanifest)$/.test(p) && !p.endsWith('/sw.js')).sort();
 if (!files.some(p => p.endsWith('.js'))) throw new Error('No built app scripts; refusing to generate an incomplete offline cache.');
 const template = await readFile('scripts/offline-worker.js', 'utf8');
 const hash = createHash('sha256').update(template);
