@@ -38,7 +38,7 @@ export function CardTile({
   }, [printing.scryfallId, printing.image]);
 
   const showText = failed || !src;
-  const label = `\( {printing.name} \){tapped ? ", tapped" : ""}${selected ? ", selected" : ""}`;
+  const label = `\( {printing.name} \){tapped ? ", tapped" : ""}${selected ? ", selected" : ""}`; 
 
   return (
     <button
