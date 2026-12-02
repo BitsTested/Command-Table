@@ -38,32 +38,36 @@ export function CardTile({
   }, [printing.scryfallId, printing.image]);
 
   const showText = failed || !src;
+  const label = `\( {printing.name} \){tapped ? ", tapped" : ""}${selected ? ", selected" : ""}`;
+
   return (
     <button
       type="button"
       onClick={onClick}
+      aria-label={label}
       className={cn(
-        "relative shrink-0 overflow-hidden rounded-md border bg-ink text-left shadow-md",
+        "relative shrink-0 overflow-hidden rounded-md border bg-ink text-left shadow-md focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2 focus-visible:ring-offset-felt",
         compact ? "h-20 w-14" : "h-28 w-20",
         tapped ? "border-mute opacity-70" : "border-brass-dim",
         selected && "ring-2 ring-brass",
       )}
     >
       {showText ? (
-        <span className="flex h-full flex-col justify-between p-1">
-          <span className="font-display text-xs leading-tight text-parchment">{printing.name}</span>
-          <span className="text-xs text-brass">{prettyCost(printing.manaCost)}</span>
+        <span className="flex h-full flex-col justify-between p-1.5">
+          <span className="font-display text-[0.65rem] leading-tight text-parchment line-clamp-3">{printing.name}</span>
+          <span className="text-[0.65rem] text-brass">{prettyCost(printing.manaCost)}</span>
         </span>
       ) : (
         <img
           src={src ?? undefined}
-          alt={printing.name}
+          alt=""
+          aria-hidden
           className="h-full w-full object-cover"
           onError={() => setFailed(true)}
         />
       )}
       {tapped && (
-        <span className="absolute inset-x-0 bottom-0 bg-ink/80 text-center text-xs text-brass">Tapped</span>
+        <span className="absolute inset-x-0 bottom-0 bg-ink/90 text-center text-[0.6rem] text-brass">Tapped</span>
       )}
     </button>
   );
