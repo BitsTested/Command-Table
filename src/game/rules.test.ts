@@ -179,3 +179,72 @@ describe("table", () => {
     assert.equal(state.seats[1].commanderDamage[bear.uid], 3);
   });
 });
+
+describe("controller upkeep draw", () => {
+  const ability = "At the beginning of your upkeep, draw a card.";
+  const land = printing({ name: "Plains", typeLine: "Basic Land — Plains" });
+
+  function setup(youFirst: boolean, oracleText = ability) {
+    const source = printing({ name: "Upkeep source", typeLine: "Enchantment", oracleText });
+    const cards = [{ ...ref(source), count: 2 }, { ...ref(land), count: 16 }];
+    return createGame({ seed: 3, youFirst, seats: [
+      { id: "you", name: "You", kind: "human", physical: true, cards },
+      { id: "foe", name: "Foe", kind: "ai", physical: false, cards },
+    ] });
+  }
+
+  it("instructs the paper seat once per copy and keeps its digital cards in place", () => {
+    let state = setup(true);
+    for (const uid of ["you-0", "you-1"]) {
+      state = apply(state, { type: "move", uid, to: "battlefield" });
+    }
+    const library = state.seats[0].library;
+    state = autoBeat(state);
+    assert.equal(state.phase, "upkeep");
+    assert.equal(state.seats[0].handSize, 9);
+    assert.deepEqual(state.seats[0].library, library);
+    assert.deepEqual(state.seats[0].hand, []);
+    assert.equal(state.log.filter(line => line.text === "You draw 1 (Upkeep source) on paper.").length, 2);
+    state = autoBeat(autoBeat(state));
+    assert.equal(state.phase, "main1");
+    assert.equal(state.seats[0].handSize, 10);
+  });
+
+  it("draws from the computer library on entry, then resumes for exactly the normal draw", () => {
+    let state = setup(false, "Flying\n" + ability);
+    state = apply(state, { type: "move", uid: "foe-0", to: "battlefield" });
+    const { library, hand } = state.seats[1];
+    const upkeep = autoBeat(state);
+    assert.equal(upkeep.phase, "upkeep");
+    assert.deepEqual(upkeep.seats[1].hand, [...hand, library[0]]);
+    assert.deepEqual(upkeep.seats[1].library, library.slice(1));
+    const resumed = autoBeat(JSON.parse(JSON.stringify(upkeep)));
+    assert.deepEqual(resumed, autoBeat(upkeep));
+    assert.equal(resumed.phase, "draw");
+    assert.deepEqual(resumed.seats[1].hand, upkeep.seats[1].hand);
+    const main = autoBeat(resumed);
+    assert.equal(main.phase, "main1");
+    assert.deepEqual(main.seats[1].hand, [...hand, ...library.slice(0, 2)]);
+    assert.deepEqual(main.seats[1].library, library.slice(2));
+  });
+
+  for (const [scenario, oracle, uid, remove] of [
+    ["another player's upkeep", ability, "foe-0", false],
+    ["a source removed before upkeep", ability, "you-0", true],
+    ["an intervening condition", "At the beginning of your upkeep, if you control an artifact, draw a card.", "you-0", false],
+    ["a trailing condition", "At the beginning of your upkeep, draw a card if you control an artifact.", "you-0", false],
+  ] as const) {
+    it("gives no extra draw for " + scenario, () => {
+      let state = setup(true, oracle);
+      state = apply(state, { type: "move", uid, to: "battlefield" });
+      assert.equal(state.lastError, "");
+      if (remove) state = apply(state, { type: "move", uid, to: "graveyard" });
+      assert.equal(state.lastError, "");
+      const upkeep = autoBeat(state);
+      assert.equal(upkeep.phase, "upkeep");
+      assert.equal(upkeep.seats[0].handSize, 7);
+      assert.deepEqual(upkeep.seats[1].hand, state.seats[1].hand);
+      assert.deepEqual(upkeep.seats[1].library, state.seats[1].library);
+    });
+  }
+});
