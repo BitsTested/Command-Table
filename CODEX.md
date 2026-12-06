@@ -1,5 +1,7 @@
 # Command Table — Codex handoff
 
+Start each manager or worker session with the [development roadmap](docs/roadmap/Command_Table_Roadmap.docx) on main for the active assignment, PR, and handoff.
+
 Local Commander table. The human plays paper cards and logs what hit the table. One to three computer seats play only decks the user uploaded. There is no account system and no database. Decks live in IndexedDB on the device. Each local player has a separate deck vault and one autosaved game. Player 1 retains the original `command-table-active` key and IndexedDB name; other profiles use namespaced storage. Profiles are local device labels, not authenticated accounts.
 
 Do not add sample decks. An empty vault is correct.
