@@ -2,7 +2,7 @@ import type { CardPrinting, Color, EffectData, TargetKind } from "./types.ts";
 
 /**
  * Oracle → data. First matching sentence wins one effect.
- * Permanents only keep enters-the-battlefield sentences.
+ * On resolution, permanents only keep enters-the-battlefield sentences.
  * Instants and sorceries keep every sentence.
  *
  * To teach the table a new line of text: add a branch in `matchSentence`,
@@ -38,6 +38,13 @@ function wordsToNumber(word: string): number | null {
   if (lower === "x") return -1;
   if (/^\d+$/.test(lower)) return Number(lower);
   return WORDS[lower] ?? null;
+}
+
+/** Match a complete Oracle ability line so conditional or optional draws stay manual. */
+export function drawsOnControllerUpkeep(card: CardPrinting): boolean {
+  return card.oracleText.split("\n").some((line) =>
+    /^at the beginning of your upkeep, draw a card\.?$/i.test(line.trim()),
+  );
 }
 
 export function parseOracle(card: CardPrinting): EffectData[] {

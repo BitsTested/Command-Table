@@ -44,7 +44,7 @@ Keep effects as data. Do not put functions on `GameState` or it will stop round-
 
 - Priority is one pass around the table, not a full hold-priority loop. The human can always answer with paper buttons: Counter, Remove, Bounce.
 - The human’s mana is not enforced. AI payment is strict, including commander tax.
-- Permanents only use enters-the-battlefield sentences. Other triggers are ignored. Instants and sorceries use every sentence the matcher understands. Unknown spell text is logged as “Resolve on paper.”
+- Permanents support enters-the-battlefield effects and the unconditional ability “At the beginning of your upkeep, draw a card.” On entry to upkeep, each eligible permanent gives its controller one draw through the existing draw routine. Paper draws are logged and counted. Computer draws move the top library card into hand. The phase and draws are saved together in the existing version 1 state. Resuming in upkeep continues to the ordinary draw step. Other upkeep triggers remain manual. Instants and sorceries use every sentence the matcher understands. Unknown spell text is logged as “Resolve on paper.”
 - No layers, replacement effects, equipment, auras, or planeswalker loyalty abilities.
 - Static anthems are not applied. `+N/+N` from a resolved spell lasts until cleanup. `+1/+1` counters stick.
 - Lands enter tapped when the oracle says so without an “unless.” Shocklands pay 2 life if the AI is above 8.
@@ -55,7 +55,7 @@ Keep effects as data. Do not put functions on `GameState` or it will stop round-
 
 ## Suggested next work
 
-- Triggered abilities, especially upkeep and attack triggers.
+- Additional triggered abilities, including conditional upkeep and attack triggers.
 - Planeswalker loyalty activations.
 - Equipment and auras.
 - AI instant-speed removal, not just counters.

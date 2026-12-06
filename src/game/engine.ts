@@ -9,7 +9,7 @@ import {
   toxicAmount,
 } from "./card.ts";
 import { canBeBlocked, combatDamage, menaceNeedsTwo, type Combatant, type CombatEvent } from "./combat.ts";
-import { parseOracle, requiredTarget } from "./effects.ts";
+import { drawsOnControllerUpkeep, parseOracle, requiredTarget } from "./effects.ts";
 import { emptyPool, entersTapped, manaOptions, parseManaCost, tryPay, type ManaSource } from "./mana.ts";
 import { shuffle } from "./rng.ts";
 import type {
@@ -314,6 +314,13 @@ function advance(state: GameState): boolean {
     untapSeat(state, state.active);
     state.phase = "upkeep";
     clearMana(state);
+    for (const { battlefield } of state.seats) {
+      for (const source of battlefield) {
+        if (source.controller === seat.id && drawsOnControllerUpkeep(source.printing)) {
+          drawCards(state, state.active, 1, source.printing.name);
+        }
+      }
+    }
     return true;
   }
   if (state.phase === "upkeep") {
