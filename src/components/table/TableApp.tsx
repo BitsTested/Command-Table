@@ -1,3 +1,4 @@
+import { startController } from "./controller";
 import { AudioBar } from "./AudioBar";
 import { PlayerBar } from "./PlayerBar";
 import { OfflineStatus } from "./OfflineStatus";
@@ -9,6 +10,7 @@ import { TableScreen } from "@/components/table/TableScreen";
 import { VaultScreen } from "@/components/table/VaultScreen";
 
 export function TableApp() {
+  useEffect(startController, []);
   const [loadError, setLoadError] = useState("");
   const [mounted, setMounted] = useState(false);
   const loaded = useTable((state) => state.loaded);

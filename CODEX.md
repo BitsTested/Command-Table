@@ -126,3 +126,7 @@ All player keys, database versions, game formats, and service-worker activation 
 Run `npm run test:independence:browser` against dev, or append `-- http://127.0.0.1:8081/` for production. It verifies local executable scripts, absence of Grok/xAI requests and compiled branding/bridge code, app-owned metadata/icons, legacy manifest compatibility, removal of the old sign-in endpoint, and normal app rendering at the old install-tutorial query.
 
 Validation: `npm test` (151 script tests and 59 helper tests), `npm run test:game` (21 tests), typecheck, production build, vault browser checks, independence checks, and production offline browser checks. The hosted copy still requires deployment. Changing source does not revoke any GitHub App, collaborator, or hosting-account permissions; those are managed in the respective service settings.
+
+## Offline device packages and controllers
+
+Use `npm run build:device` for the standalone shared game. See [device packaging and acceptance](packaging/README.md) for the Android/Quest APK, Windows x64 launcher, controller mappings, signing, and browser regression entry points. The Android/Quest app serves bundled assets from a local HTTPS WebView origin. The Windows launcher uses a fixed loopback origin so saves persist between runs. Both keep the regular platform's game engine, device-local vaults, and online first-time deck lookup.

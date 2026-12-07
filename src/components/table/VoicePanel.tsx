@@ -51,7 +51,7 @@ export function VoicePanel({ game, onClose, onCard, onSheet }: { game: GameState
   }
   return <dialog ref={dialog} onCancel={e => { e.preventDefault(); onClose(); }} aria-labelledby="voice-title" className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto border-0 bg-felt p-4 text-parchment">
     <div className="mx-auto max-w-lg">
-      <div className="flex items-center justify-between gap-3"><h2 id="voice-title" className="font-display text-3xl">Speak your play</h2><button autoFocus className="min-h-11 rounded-xl border border-line px-4" onClick={onClose}>Close</button></div>
+      <div className="flex items-center justify-between gap-3"><h2 id="voice-title" className="font-display text-3xl">Speak your play</h2><button autoFocus className="min-h-11 rounded-xl border border-line px-4" data-pad-back onClick={onClose}>Close</button></div>
       <p className="mt-4 text-sm text-mute">One action at a time. The table is paused while you review. Nothing happens until you confirm.</p>
       <button disabled={!Speech} className="mt-4 min-h-11 w-full rounded-xl bg-brass px-4 font-semibold text-ink disabled:opacity-40" onClick={() => listening ? recognition.current?.stop() : listen()}>{listening ? <Square className="mr-2 inline size-4" /> : <Mic className="mr-2 inline size-4" />}{listening ? 'Stop listening' : 'Start microphone'}</button>
       <p className="mt-2 text-xs text-mute">{Speech ? 'Browser dictation may send audio to its speech service and require internet.' : 'This browser does not support microphone dictation. Type below or use your keyboard microphone.'} Card-name matching runs on this device.</p>
