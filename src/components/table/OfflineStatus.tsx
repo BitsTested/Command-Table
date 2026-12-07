@@ -33,7 +33,9 @@ export function OfflineStatus() {
       worker.postMessage({ type: 'OFFLINE_STATUS' }, [channel.port2]);
     }
 
-    if (!('serviceWorker' in navigator) || !window.isSecureContext) {
+    if (location.hostname === 'appassets.androidplatform.net') {
+      setStatus('Installed app ready offline • import new decks while online');
+    } else if (!('serviceWorker' in navigator) || !window.isSecureContext) {
       setStatus('Offline installation requires a supported browser and HTTPS.');
     } else if (import.meta.env.DEV) {
       setStatus('Offline installation is available in the published build.');

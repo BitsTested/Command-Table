@@ -157,7 +157,7 @@ export function TableScreen() {
       </div>
 
       {winner && (
-        <div className="fixed inset-0 z-40 flex items-end bg-ink/70 px-4 pb-8">
+        <div role="dialog" aria-modal="true" aria-label="Game over" className="fixed inset-0 z-40 flex items-end bg-ink/70 px-4 pb-8">
           <div className="w-full rounded-2xl border border-brass bg-panel p-5">
             <p className="text-xs tracking-widest text-brass uppercase">Game over</p>
             <h2 className="font-display text-4xl">{winner.name} wins</h2>
@@ -246,10 +246,10 @@ function SeatBoard({ seat, mine, onCard }: { seat: Seat; mine?: boolean; onCard:
 
 function SheetFrame({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return (
-    <div className="fixed inset-0 z-40 flex flex-col bg-felt">
+    <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-40 flex flex-col bg-felt">
       <div className="flex items-center justify-between px-4 py-3">
         <h2 className="font-display text-2xl">{title}</h2>
-        <button type="button" className="min-h-11 rounded-xl border border-line px-3" onClick={onClose}>
+        <button type="button" className="min-h-11 rounded-xl border border-line px-3" data-pad-back onClick={onClose}>
           Close
         </button>
       </div>

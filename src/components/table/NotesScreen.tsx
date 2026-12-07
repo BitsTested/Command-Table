@@ -20,7 +20,7 @@ export function NotesScreen() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-4 px-4 py-6">
-      <button type="button" className="self-start text-sm text-brass" onClick={() => setView("vault")}>
+      <button type="button" className="self-start text-sm text-brass" data-pad-back onClick={() => setView("vault")}>
         Back
       </button>
       <h1 className="font-display text-4xl">Hand this to Codex</h1>

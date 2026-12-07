@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source "./components";
 
 @theme {
   --color-felt: #10211b;
@@ -46,4 +47,9 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+html[data-controller="active"] :focus {
+  outline: 3px solid var(--color-brass);
+  outline-offset: 2px;
 }
